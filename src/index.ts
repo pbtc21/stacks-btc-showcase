@@ -535,12 +535,43 @@ app.get('/overview', async (c) => {
   });
 });
 
-// Deep dive (paid)
+// x402 discovery for /deep-dive
 app.get('/deep-dive', async (c) => {
   const paymentTxid = c.req.header('X-Payment');
 
+  // Return x402 discovery schema if no payment
   if (!paymentTxid) {
-    return paymentRequired(c, '/deep-dive', 1000);
+    return c.json({
+      x402Version: 1,
+      name: 'Stacks Bitcoin Deep Dive',
+      accepts: [{
+        scheme: 'exact',
+        network: 'stacks',
+        maxAmountRequired: '1000',
+        resource: '/deep-dive',
+        description: 'Full technical analysis with live chain data on sBTC, Proof of Transfer, Bitcoin finality, and Clarity smart contracts',
+        mimeType: 'application/json',
+        payTo: c.env.PAYMENT_ADDRESS,
+        maxTimeoutSeconds: 300,
+        asset: 'sBTC',
+        outputSchema: {
+          input: {},
+          output: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' },
+              timestamp: { type: 'string' },
+              executiveSummary: { type: 'object' },
+              sbtc: { type: 'object' },
+              proofOfTransfer: { type: 'object' },
+              bitcoinFinality: { type: 'object' },
+              clarity: { type: 'object' },
+              ecosystem: { type: 'object' }
+            }
+          }
+        }
+      }]
+    }, 402);
   }
 
   const [sbtc, pox, blocks] = await Promise.all([
@@ -626,12 +657,54 @@ app.get('/deep-dive', async (c) => {
   });
 });
 
-// Comparison (paid)
+// x402 discovery for /compare
 app.get('/compare', async (c) => {
   const paymentTxid = c.req.header('X-Payment');
 
+  // Return x402 discovery schema if no payment
   if (!paymentTxid) {
-    return paymentRequired(c, '/compare', 500);
+    return c.json({
+      x402Version: 1,
+      name: 'Bitcoin L2 Comparison',
+      accepts: [{
+        scheme: 'exact',
+        network: 'stacks',
+        maxAmountRequired: '500',
+        resource: '/compare',
+        description: 'Comprehensive comparison of Stacks vs other Bitcoin L2s including Lightning, Liquid, RSK, and BitVM',
+        mimeType: 'application/json',
+        payTo: c.env.PAYMENT_ADDRESS,
+        maxTimeoutSeconds: 300,
+        asset: 'sBTC',
+        outputSchema: {
+          input: {},
+          output: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' },
+              timestamp: { type: 'string' },
+              comparison: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    name: { type: 'string' },
+                    type: { type: 'string' },
+                    securityModel: { type: 'string' },
+                    bitcoinPeg: { type: 'string' },
+                    smartContracts: { type: 'string' },
+                    finality: { type: 'string' }
+                  }
+                }
+              },
+              stacksAdvantages: { type: 'array' },
+              whenToUseStacks: { type: 'array' },
+              whenToUseOthers: { type: 'object' }
+            }
+          }
+        }
+      }]
+    }, 402);
   }
 
   return c.json({
